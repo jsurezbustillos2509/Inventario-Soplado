@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Físico Soplado — Inventario TR4</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#F59E0B',
+            'on-primary': '#2A1700',
+            'primary-container': '#472A00',
+            'on-primary-container': '#FFDDB8',
+            'secondary': '#06B6D4',
+            'on-secondary': '#001F26',
+            'secondary-container': '#003640',
+            'on-secondary-container': '#ACEDFF',
+            'success': '#10B981',
+            'on-success': '#002113',
+            'success-container': '#003824',
+            'on-success-container': '#6FFBBE',
+            'error': '#EF4444',
+            'on-error': '#410004',
+            'error-container': '#410004',
+            'on-error-container': '#FFDAD7',
+            'surface': '#0B0F14',
+            'surface-container-low': '#141C27',
+            'surface-container': '#131B26',
+            'surface-container-high': '#1A2433',
+            'surface-container-highest': '#29313D',
+            'on-surface': '#EAF1FF',
+            'on-surface-variant': '#A4ACBA',
+            'outline': '#575F6C',
+            'outline-variant': '#243044',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          fontFamily: {
+            'display': ['"Inter"', 'sans-serif'],
+            'headline': ['"Inter"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+            'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '100ms',
+            'surface-enter': '200ms',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <!-- =========================================================
+       VISTA 1: MODO OPERADOR (Mobile-First — Captura en Planta)
+       ========================================================= -->
+  <div id="view-operator" class="min-h-screen industrial-grid flex flex-col max-w-lg mx-auto border-x border-outline-variant/60">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-variant px-4 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="js-sync-dot w-2.5 h-2.5 rounded-full bg-secondary pulse-dot shrink-0"></span>
+          <h1 class="font-headline text-headline-md text-on-surface truncate">Control Físico Soplado</h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="js-open-settings inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-surface-container-high border border-outline-variant hover:border-primary font-mono text-mono-sm text-secondary">
+            <span class="js-auditor-badge">Sup. 1 | Turno A</span>
+          </button>
+          <button type="button" class="js-sync-now w-8 h-8 rounded-sm bg-surface-container-high border border-outline-variant hover:border-secondary text-on-surface-variant hover:text-secondary flex items-center justify-center" title="Sincronizar con Google Sheets">
+            <span class="material-symbols-outlined text-[18px]">sync</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Mode Switcher -->
+      <div class="grid grid-cols-2 p-1 rounded-full bg-surface-container-high border border-outline-variant" role="tablist">
+        <button type="button" role="tab" data-mode="operator" class="js-mode-btn">Modo Operador</button>
+        <button type="button" role="tab" data-mode="supervisor" class="js-mode-btn">Modo Supervisor</button>
+      </div>
+    </header>
+
+    <!-- Live Progress Strip -->
+    <section class="bg-surface-container border-b border-outline-variant px-4 py-3 flex flex-col gap-2">
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="font-label text-label-lg text-on-surface">
+          Avance de Inventario:
+          <strong id="op-progress-pct" class="font-mono text-primary tabular-nums">0%</strong>
+          <span id="op-progress-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">(0/0 ítems)</span>
+        </span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-surface-container-high border border-outline-variant overflow-hidden">
+        <div id="op-progress-bar" class="h-full bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+        <span>MP Contada: <strong id="op-total-kg" class="text-on-surface">0,00 kg</strong></span>
+        <span>PT / UN: <strong id="op-total-un" class="text-secondary">0 UN</strong></span>
+      </div>
+    </section>
+
+    <!-- Search & Category Filter Bar -->
+    <section class="px-4 pt-4 pb-2 flex flex-col gap-3">
+      <div class="relative">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+        <input id="op-search-input" type="search" placeholder="Buscar por código TR4 o descripción..."
+          class="w-full min-h-[44px] pl-10 pr-3 rounded bg-surface-container-high border border-outline-variant text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </div>
+      <div id="op-filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="group"></div>
+    </section>
+
+    <!-- Interactive Counting Cards -->
+    <main id="op-cards-list" class="px-4 py-3 pb-10 flex flex-col gap-4 flex-1"></main>
+  </div>
+
+  <!-- =========================================================
+       VISTA 2: MODO SUPERVISOR (Desktop — Conciliación TR4)
+       ========================================================= -->
+  <div id="view-supervisor" class="hidden min-h-screen industrial-grid flex flex-col">
+    <!-- Sticky Top Supervisor Header -->
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-variant px-6 py-3">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-primary-container border border-primary/50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[20px]">precision_manufacturing</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <h1 class="font-headline text-headline-lg text-on-surface">Control Físico Soplado</h1>
+              <span class="js-sync-dot w-2.5 h-2.5 rounded-full bg-secondary pulse-dot"></span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant">
+              Conciliación TR4 (Físico − Sistema en Bs) · <span class="js-sync-label text-secondary">Modo Local</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="js-open-settings inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-surface-container-high border border-outline-variant hover:border-primary font-mono text-mono-sm text-secondary">
+            <span class="material-symbols-outlined text-[16px]">tune</span>
+            <span class="js-auditor-badge">Sup. 1 | Turno A</span>
+          </button>
+
+          <button type="button" class="js-sync-now inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-container-high border border-outline-variant hover:border-secondary font-label text-label-sm text-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-secondary">sync</span>
+            Sincronizar
+          </button>
+
+          <!-- Segmented Mode Switcher -->
+          <div class="inline-flex p-1 rounded-full bg-surface-container-high border border-outline-variant" role="tablist">
+            <button type="button" role="tab" data-mode="operator" class="js-mode-btn">Modo Operador</button>
+            <button type="button" role="tab" data-mode="supervisor" class="js-mode-btn">Modo Supervisor</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-6 py-6 flex flex-col gap-6">
+      <!-- TOP KPI TELEMETRY ROW -->
+      <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+        <!-- KPI 1 -->
+        <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex items-center justify-between gap-3 h-full kpi-glow-amber">
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Avance Global</span>
+            <span id="sup-kpi-pct" class="font-mono text-display-lg-mobile sm:text-display-lg text-primary tabular-nums">0%</span>
+            <span id="sup-kpi-items" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0 / 0 ítems contados</span>
+          </div>
+          <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 80 80" class="w-20 h-20 -rotate-90">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#1A2433" stroke-width="8"></circle>
+              <circle id="sup-kpi-ring" cx="40" cy="40" r="32" fill="none" stroke="#F59E0B" stroke-width="8" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" class="transition-all duration-300"></circle>
+            </svg>
+            <span id="sup-kpi-ring-txt" class="font-mono text-mono-sm text-on-surface tabular-nums absolute">0%</span>
+          </div>
+        </article>
+
+        <!-- KPI 2 -->
+        <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col justify-between gap-2 h-full kpi-glow-cyan">
+          <header class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Materia Prima Contada</span>
+            <span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-secondary-container text-on-secondary-container">KGS</span>
+          </header>
+          <span id="sup-kpi-kg" class="font-mono text-display-lg-mobile sm:text-display-lg text-on-surface tabular-nums">0,00 kg</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Virgen, Molido y Masterbatch</span>
+        </article>
+
+        <!-- KPI 3 -->
+        <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col justify-between gap-2 h-full kpi-glow-emerald">
+          <header class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Unidades Contadas</span>
+            <span class="material-symbols-outlined text-[20px] text-success">inventory_2</span>
+          </header>
+          <span id="sup-kpi-un" class="font-mono text-display-lg-mobile sm:text-display-lg text-on-surface tabular-nums">0 UN</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Producto Terminado, Preformas e Insumos</span>
+        </article>
+
+        <!-- KPI 4 -->
+        <article id="sup-kpi-impact-card" class="bg-surface-container border border-error/60 rounded-md p-4 flex flex-col justify-between gap-2 h-full kpi-glow-error">
+          <header class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Impacto Neto (Físico − TR4)</span>
+            <span id="sup-kpi-impact-badge" class="font-label text-label-sm px-2 py-0.5 rounded-sm bg-error-container text-on-error-container">ALERTA</span>
+          </header>
+          <div>
+            <span id="sup-kpi-impact-val" class="inline-flex items-center px-3 py-1 rounded bg-error-container border border-error/50 font-mono text-headline-lg text-on-error-container tabular-nums">Bs 0,00</span>
+          </div>
+          <span id="sup-kpi-impact-sub" class="font-body text-body-sm text-on-surface-variant">Evaluación en Bolivianos (Bs)</span>
+        </article>
+      </section>
+
+      <!-- ACTION TOOLBAR -->
+      <section class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="import-tr4-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] rounded bg-surface-container-high border border-outline-variant hover:border-secondary text-on-surface font-label text-label-lg whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[18px] text-secondary">upload_file</span>
+            <span>Importar / Limpiar TR4</span>
+            <span class="font-mono text-mono-sm px-1.5 py-0.5 rounded-sm bg-secondary-container text-on-secondary-container">Auto-fix</span>
+          </button>
+
+          <div class="relative">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input id="sup-search-input" type="search" placeholder="Filtrar código o material..."
+              class="min-h-[42px] w-56 pl-9 pr-3 rounded bg-surface-container-high border border-outline-variant text-on-surface placeholder:text-on-surface-variant font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+
+          <select id="sup-category-filter" class="min-h-[42px] pl-3 pr-8 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="ALL">Todas las categorías</option>
+            <option value="VIRGEN">Virgen</option>
+            <option value="MOLIDO">Molido</option>
+            <option value="MASTERBATCH">Masterbatch</option>
+            <option value="PREFORMAS">Preformas</option>
+            <option value="PROD. TERMINADO">Prod. Terminado</option>
+            <option value="INSUMOS">Insumos</option>
+          </select>
+
+          <select id="supervisor-filter" class="min-h-[42px] pl-3 pr-8 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="ALL">Todos los auditores</option>
+            <option value="Sup. 1">Supervisor 1</option>
+            <option value="Sup. 2">Supervisor 2</option>
+            <option value="Sup. 3">Supervisor 3</option>
+            <option value="Operador Planta">Operador Planta</option>
+          </select>
+
+          <button id="diff-toggle-btn" aria-pressed="false" type="button" class="inline-flex items-center gap-2 px-3 py-2 min-h-[42px] rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[18px]">filter_alt</span>
+            <span>Solo con diferencias</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copy-excel-btn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[42px] rounded bg-surface-container-high border border-primary/60 text-primary hover:bg-primary hover:text-on-primary font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]">content_copy</span>
+            <span>Copiar para Excel</span>
+          </button>
+          <button id="export-excel-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary/90 active:scale-[0.98] transition-transform">
+            <span class="material-symbols-outlined text-[18px]">table_view</span>
+            <span>Exportar Excel (.csv)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RECONCILIATION DATA TABLE -->
+      <section class="w-full">
+        <div class="bg-surface-container border border-outline-variant rounded-md overflow-hidden w-full">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-high border-b border-outline-variant">
+                <tr>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase whitespace-nowrap">Código</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase whitespace-nowrap">Descripción</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase whitespace-nowrap">Categoría</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-secondary uppercase text-right whitespace-nowrap">Sistema TR4</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase text-right whitespace-nowrap">Físico Real</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase text-right whitespace-nowrap">Diferencia (F−S)</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase text-right whitespace-nowrap">Costo Unit.</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase text-right whitespace-nowrap">Costo Dif. (Bs)</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase whitespace-nowrap">Auditor</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase whitespace-nowrap">Fecha</th>
+                  <th class="px-3 py-3 font-label text-label-sm text-on-surface-variant uppercase whitespace-nowrap">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="reconciliation-tbody" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL: IMPORTAR / LIMPIAR DATOS CRUDOS DE TR4
+       ========================================================= -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container border border-outline-variant rounded-md w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-panel">
+      <header class="px-5 py-4 border-b border-outline-variant flex items-center justify-between gap-3 bg-surface-container-high">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary">auto_fix_high</span>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Importar y Limpiar Reporte Crudo TR4</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Corrige automáticamente 615.740 → 615,74 kg y 2.009.241 → Bs 2,009241 validando contra VALOR.</p>
+          </div>
+        </div>
+        <button id="close-import-modal" type="button" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <div class="p-5 overflow-y-auto flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-container-high border border-outline-variant hover:border-secondary cursor-pointer font-label text-label-sm text-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-secondary">folder_open</span>
+            <span>Cargar archivo (.csv / .txt / .tsv)</span>
+            <input id="tr4-file-input" type="file" accept=".csv,.txt,.tsv" class="hidden">
+          </label>
+
+          <label class="inline-flex items-center gap-2 font-body text-body-sm text-on-surface-variant cursor-pointer">
+            <input id="import-reset-counts" type="checkbox" class="rounded bg-surface-container-high border-outline text-primary focus:ring-primary">
+            <span>Reiniciar conteos físicos de códigos actualizados (nuevo corte)</span>
+          </label>
+        </div>
+
+        <textarea id="tr4-raw-input" rows="5"
+          placeholder="Copia tus filas directamente desde el Excel crudo de TR4 (CODIGO, NOMBRE_PRODUCTO, UNIDAD, CANTIDAD, VALOR, COSTO_UNITARIO) y pégalas aquí con Ctrl+V..."
+          class="w-full rounded bg-surface border border-outline-variant p-3 font-mono text-mono-sm text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:ring-1 focus:ring-secondary"></textarea>
+
+        <div id="import-preview-summary" class="font-body text-body-sm text-on-surface-variant">
+          Pega las filas crudas de TR4 o carga un archivo CSV/TXT para ver la limpieza automática.
+        </div>
+
+        <div class="border border-outline-variant rounded overflow-x-auto max-h-56">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-high border-b border-outline-variant sticky top-0">
+              <tr>
+                <th class="px-2 py-2 font-label text-label-sm text-on-surface-variant">Código</th>
+                <th class="px-2 py-2 font-label text-label-sm text-on-surface-variant">Descripción</th>
+                <th class="px-2 py-2 font-label text-label-sm text-on-surface-variant text-right">Crudo TR4</th>
+                <th class="px-2 py-2 font-label text-label-sm text-primary text-right">Limpio</th>
+                <th class="px-2 py-2 font-label text-label-sm text-on-surface-variant text-right">Costo Unit.</th>
+                <th class="px-2 py-2 font-label text-label-sm text-on-surface-variant text-center">Check</th>
+              </tr>
+            </thead>
+            <tbody id="import-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer class="px-5 py-3 border-t border-outline-variant bg-surface-container-high flex items-center justify-between gap-3">
+        <span class="font-body text-body-sm text-on-surface-variant">Los materiales que no vengan en este corte se conservan intactos.</span>
+        <div class="flex items-center gap-2">
+          <button id="cancel-import-btn" type="button" class="px-4 py-2 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm">Cancelar</button>
+          <button id="confirm-import-btn" type="button" disabled class="px-4 py-2 rounded bg-primary text-on-primary disabled:opacity-40 font-label text-label-lg">Aplicar y Actualizar Maestro</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PERFIL AUDITOR Y CONEXIÓN GOOGLE SHEETS
+       ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container border border-outline-variant rounded-md w-full max-w-md overflow-hidden shadow-2xl animate-panel">
+      <header class="px-5 py-4 border-b border-outline-variant bg-surface-container-high flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-on-surface">Auditor y Conexión Google Sheets</h2>
+        <button id="close-settings-modal" type="button" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <form id="settings-form" class="p-5 flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="cfg-auditor" class="font-label text-label-sm text-on-surface-variant">Auditor activo</label>
+          <select id="cfg-auditor" class="h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-md">
+            <option value="Sup. 1">Sup. 1</option>
+            <option value="Sup. 2">Sup. 2</option>
+            <option value="Sup. 3">Sup. 3</option>
+            <option value="Operador Planta">Operador Planta</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="cfg-shift" class="font-label text-label-sm text-on-surface-variant">Turno</label>
+          <select id="cfg-shift" class="h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-md">
+            <option value="Turno A">Turno A</option>
+            <option value="Turno B">Turno B</option>
+            <option value="Turno C">Turno C</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="cfg-script-url" class="font-label text-label-sm text-on-surface-variant">URL Web App de Google Apps Script (opcional)</label>
+          <input id="cfg-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm placeholder:text-on-surface-variant">
+          <span class="font-body text-body-sm text-on-surface-variant">Conecta tu Google Sheet para sincronizar conteos en tiempo real entre celulares y tu laptop.</span>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+          <button id="reset-demo-btn" type="button" class="font-label text-label-sm text-error hover:underline">Restaurar datos demo</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST FLOTANTE -->
+  <div id="global-toast" class="hidden">
+    <div class="flex items-center gap-2">
+      <span id="global-toast-icon" class="material-symbols-outlined text-[18px]">check_circle</span>
+      <span id="global-toast-msg" class="font-body text-body-sm"></span>
+    </div>
+    <button id="close-toast-btn" type="button" class="font-label text-label-sm underline shrink-0">Cerrar</button>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

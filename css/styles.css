@@ -1,0 +1,103 @@
+/* =========================================================
+   Control Físico Soplado — Estilos Industriales (Dark MES)
+   ========================================================= */
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.industrial-grid {
+  background-image:
+    linear-gradient(to right, rgba(36, 48, 68, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 48, 68, 0.28) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom dark scrollbars for desktop tables */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0F14;
+}
+::-webkit-scrollbar-thumb {
+  background: #243044;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #384963;
+}
+
+@keyframes telemetryPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.pulse-dot {
+  animation: telemetryPulse 2s ease-in-out infinite;
+}
+
+@keyframes slideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel {
+  animation: slideFadeIn 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Hide default number input spinners for cleaner mobile touch steppers */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.card-active-glow {
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.28), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.kpi-glow-amber {
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.06);
+}
+.kpi-glow-cyan {
+  box-shadow: 0 0 24px rgba(6, 182, 212, 0.05);
+}
+.kpi-glow-emerald {
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.05);
+}
+.kpi-glow-error {
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.14);
+}

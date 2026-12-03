@@ -813,9 +813,8 @@ function exportCsvForExcel() {
   const escapeCsv = (cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`;
   // Separador ";" + decimales con coma "," + BOM UTF-8 para abrir perfecto en Excel en español
   const csvContent =
-    '﻿' +
-    [headers, ...rows].map((row) => row.map(escapeCsv).join(';')).join('
-');
+    '\uFEFF' +
+    [headers, ...rows].map((row) => row.map(escapeCsv).join(';')).join('\r\n');
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -833,8 +832,7 @@ function exportCsvForExcel() {
 
 async function copyTsvForExcel() {
   const { headers, rows } = buildExportRows();
-  const tsv = [headers, ...rows].map((r) => r.join('	')).join('
-');
+  const tsv = [headers, ...rows].map((r) => r.join('\t')).join('\n');
   try {
     await navigator.clipboard.writeText(tsv);
     showToast(`Tabla copiada (${rows.length} filas). Pégala directo en Excel con Ctrl+V.`, 'success');

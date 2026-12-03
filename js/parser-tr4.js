@@ -205,9 +205,8 @@ export function roundNum(n, decimals = 2) {
  * Detecta el delimitador de texto pegado desde Excel o archivo CSV/TSV.
  */
 function detectDelimiter(lines) {
-  const sample = lines.slice(0, 5).join('
-');
-  const tabs = (sample.match(/	/g) || []).length;
+  const sample = lines.slice(0, 5).join('\n');
+  const tabs = (sample.match(/\t/g) || []).length;
   const semis = (sample.match(/;/g) || []).length;
   const commas = (sample.match(/,/g) || []).length;
   if (tabs >= semis && tabs >= commas && tabs > 0) return '	';
@@ -219,7 +218,7 @@ function detectDelimiter(lines) {
  * Divide una línea respetando comillas.
  */
 function splitLine(line, delimiter) {
-  if (delimiter === '	') return line.split('	').map((c) => c.trim());
+  if (delimiter === '\t') return line.split('\t').map((c) => c.trim());
   const result = [];
   let cur = '';
   let inQuotes = false;
@@ -244,13 +243,9 @@ function splitLine(line, delimiter) {
  */
 export function parseTr4Text(rawText) {
   const lines = String(rawText || '')
-    .replace(/
-/g, '
-')
-    .replace(//g, '
-')
-    .split('
-')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .split('\n')
     .map((l) => l.trimEnd())
     .filter((l) => l.trim().length > 0);
 

@@ -5,7 +5,7 @@
 export const APP_CONFIG = {
   // Pega aquí tu URL desplegada de Google Apps Script (Web App /exec)
   // También puedes configurarla directamente desde el botón de engrane en la app.
-  DEFAULT_SCRIPT_URL: '',
+  DEFAULT_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzbKLjUQE4yWu0nuxseaaS7bTuD-UB1aMmGVqO4jQRZQP2vnR4sL10jHUmJy1P_Jy_64A/exec',
 
   CURRENCY_SYMBOL: 'Bs',
 

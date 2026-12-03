@@ -15,8 +15,8 @@ import { parseTr4Text, roundNum } from './parser-tr4.js';
 // ======================== ESTADO ========================
 const state = {
   mode: window.innerWidth >= 1024 ? 'supervisor' : 'operator',
-  auditor: 'Sup. 1',
-  shift: 'Turno A',
+  auditor: 'Jaime',
+  shift: 'Turno 1',
   scriptUrl: APP_CONFIG.DEFAULT_SCRIPT_URL,
   syncStatus: 'local', // 'local' | 'syncing' | 'online' | 'error'
   lastSync: null,
@@ -42,9 +42,9 @@ const state = {
 function loadState() {
   try {
     const savedSettings = JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.SETTINGS) || '{}');
-    if (savedSettings.auditor) state.auditor = savedSettings.auditor;
-    if (savedSettings.shift) state.shift = savedSettings.shift;
-    if (savedSettings.scriptUrl) state.scriptUrl = savedSettings.scriptUrl;
+    if (APP_CONFIG.AUDITORS.includes(savedSettings.auditor)) state.auditor = savedSettings.auditor;
+    if (APP_CONFIG.SHIFTS.includes(savedSettings.shift)) state.shift = savedSettings.shift;
+    state.scriptUrl = APP_CONFIG.DEFAULT_SCRIPT_URL;
     if (savedSettings.mode) state.mode = savedSettings.mode;
 
     const savedItems = JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.ITEMS) || 'null');
@@ -966,7 +966,9 @@ async function applyTr4Import() {
 function openSettingsModal() {
   document.getElementById('cfg-auditor').value = state.auditor;
   document.getElementById('cfg-shift').value = state.shift;
-  document.getElementById('cfg-script-url').value = state.scriptUrl;
+  document.getElementById('cfg-script-url').value = state.scriptUrl
+    ? 'Enlazado a Google Sheets (Bloqueado)'
+    : 'Pendiente en js/config.js';
   document.getElementById('settings-modal').classList.remove('hidden');
 }
 
@@ -978,15 +980,11 @@ async function saveSettings(e) {
   e.preventDefault();
   state.auditor = document.getElementById('cfg-auditor').value;
   state.shift = document.getElementById('cfg-shift').value;
-  state.scriptUrl = document.getElementById('cfg-script-url').value.trim();
+  state.scriptUrl = APP_CONFIG.DEFAULT_SCRIPT_URL;
   saveLocal();
   closeSettingsModal();
   renderAll();
-  if (state.scriptUrl) {
-    await syncFromCloud(false);
-  } else {
-    showToast(`Perfil actualizado: ${state.auditor} (${state.shift}).`, 'success');
-  }
+  showToast(`Perfil actualizado: ${state.auditor} (${state.shift}).`, 'success');
 }
 
 // ======================== EVENT LISTENERS ========================

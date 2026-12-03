@@ -9,10 +9,10 @@ export const APP_CONFIG = {
 
   CURRENCY_SYMBOL: 'Bs',
 
-  // Auditores disponibles (3 supervisores + opción operador)
-  AUDITORS: ['Sup. 1', 'Sup. 2', 'Sup. 3', 'Operador Planta'],
+  // Auditores disponibles (3 supervisores de planta)
+  AUDITORS: ['Jaime', 'Nicolas', 'Denar'],
 
-  SHIFTS: ['Turno A', 'Turno B', 'Turno C'],
+  SHIFTS: ['Turno 1', 'Turno 2', 'Turno 3'],
 
   CATEGORIES: [
     'VIRGEN',
@@ -43,15 +43,15 @@ export const APP_CONFIG = {
   CRITICAL_PCT: 0.05,
 
   STORAGE_KEYS: {
-    ITEMS: 'cfs_tr4_items_v1',
-    SETTINGS: 'cfs_settings_v1',
+    ITEMS: 'cfs_tr4_items_v2',
+    SETTINGS: 'cfs_settings_v2',
   },
 };
 
-// Datos iniciales reales basados en tu reporte TR4 para pruebas inmediatas
+// Datos iniciales reales basados en el formato exacto de TR4 (XXXXXX.XXX)
 export const DEMO_ITEMS = [
   {
-    codigo: '500.104.002',
+    codigo: '500104.002',
     nombre: 'PEBD EB 853/72 Braskem',
     unidad: 'KGS',
     categoria: 'VIRGEN',
@@ -67,11 +67,11 @@ export const DEMO_ITEMS = [
     contado: true,
     observaciones: ['En máquina activa'],
     notaLibre: '',
-    auditor: 'Sup. 1',
+    auditor: 'Jaime',
     fechaAuditada: '2026-12-03 08:15',
   },
   {
-    codigo: '500.104.021',
+    codigo: '500104.021',
     nombre: 'PVC Composto de 25 Kgr.',
     unidad: 'KGS',
     categoria: 'VIRGEN',
@@ -86,11 +86,11 @@ export const DEMO_ITEMS = [
     contado: true,
     observaciones: ['Saco roto'],
     notaLibre: '1 saco con fuga en tarima B',
-    auditor: 'Sup. 1',
+    auditor: 'Jaime',
     fechaAuditada: '2026-12-03 08:30',
   },
   {
-    codigo: '500.104.051',
+    codigo: '500104.051',
     nombre: 'Master bach PEBD negro E-4800/6-IE',
     unidad: 'KGS',
     categoria: 'MASTERBATCH',
@@ -105,11 +105,11 @@ export const DEMO_ITEMS = [
     contado: true,
     observaciones: [],
     notaLibre: 'Bolsa abierta en dosificador',
-    auditor: 'Sup. 2',
+    auditor: 'Nicolas',
     fechaAuditada: '2026-12-03 08:42',
   },
   {
-    codigo: '500.104.056',
+    codigo: '500104.056',
     nombre: 'PEAD GF 4950 / HD5502 M BRASKEM',
     unidad: 'KGS',
     categoria: 'VIRGEN',
@@ -124,11 +124,11 @@ export const DEMO_ITEMS = [
     contado: true,
     observaciones: [],
     notaLibre: 'Sobrante a favor en tolva',
-    auditor: 'Sup. 2',
+    auditor: 'Nicolas',
     fechaAuditada: '2026-12-03 09:05',
   },
   {
-    codigo: '500.104.058',
+    codigo: '500104.058',
     nombre: 'Polipropileno de Soplo RP 131 BRASKEM',
     unidad: 'KGS',
     categoria: 'VIRGEN',
@@ -147,7 +147,7 @@ export const DEMO_ITEMS = [
     fechaAuditada: '',
   },
   {
-    codigo: '500.104.080',
+    codigo: '500104.125',
     nombre: 'Master oro/dorado E4500/14-IE',
     unidad: 'KGS',
     categoria: 'MASTERBATCH',
@@ -166,7 +166,7 @@ export const DEMO_ITEMS = [
     fechaAuditada: '',
   },
   {
-    codigo: '500.128.340',
+    codigo: '500128.340',
     nombre: 'Envase PET 2L Soplado (PET-1)',
     unidad: 'UN',
     categoria: 'PROD. TERMINADO',
@@ -181,11 +181,11 @@ export const DEMO_ITEMS = [
     contado: true,
     observaciones: [],
     notaLibre: '',
-    auditor: 'Sup. 3',
+    auditor: 'Denar',
     fechaAuditada: '2026-12-03 09:15',
   },
   {
-    codigo: '500.210.015',
+    codigo: '500210.015',
     nombre: 'Molido HDPE Natural Post-Soplado',
     unidad: 'KGS',
     categoria: 'MOLIDO',
@@ -204,7 +204,7 @@ export const DEMO_ITEMS = [
     fechaAuditada: '',
   },
   {
-    codigo: '500.305.046',
+    codigo: '500305.046',
     nombre: 'Preforma PET 46.6g Cuello 28mm',
     unidad: 'UN',
     categoria: 'PREFORMAS',
@@ -219,11 +219,11 @@ export const DEMO_ITEMS = [
     contado: true,
     observaciones: [],
     notaLibre: 'Caja abierta en línea PET-1',
-    auditor: 'Sup. 3',
+    auditor: 'Denar',
     fechaAuditada: '2026-12-03 09:20',
   },
   {
-    codigo: '500.401.012',
+    codigo: '500401.012',
     nombre: 'Cinta de Embalaje Transparente 48mm x 100m',
     unidad: 'UN',
     categoria: 'INSUMOS',
@@ -238,7 +238,7 @@ export const DEMO_ITEMS = [
     contado: true,
     observaciones: [],
     notaLibre: '',
-    auditor: 'Sup. 1',
+    auditor: 'Jaime',
     fechaAuditada: '2026-12-03 09:25',
   },
 ];

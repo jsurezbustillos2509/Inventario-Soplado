@@ -54,6 +54,20 @@ export function detectCategory(nombre = '', unidad = 'KGS') {
 }
 
 /**
+ * Normaliza el código TR4 al formato exacto XXXXXX.XXX (ej. 500104.125).
+ */
+export function normalizeTr4Code(raw = '') {
+  const clean = String(raw || '').trim().replace(/\s+/g, '');
+  if (!clean) return '';
+  if (/^\d{6}\.\d{3}$/.test(clean)) return clean;
+  const digits = clean.replace(/\D/g, '');
+  if (digits.length === 9) {
+    return `${digits.slice(0, 6)}.${digits.slice(6)}`;
+  }
+  return clean;
+}
+
+/**
  * Normaliza la unidad a KGS o UN.
  */
 export function normalizeUnit(raw = '') {
@@ -299,7 +313,7 @@ export function parseTr4Text(rawText) {
     const cols = matrix[i];
     if (cols.length < 4) continue;
 
-    const codigo = (cols[colMap.codigo] || '').trim();
+    const codigo = normalizeTr4Code(cols[colMap.codigo] || '');
     const nombre = (cols[colMap.nombre] || '').trim();
     if (!codigo && !nombre) continue;
 

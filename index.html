@@ -93,7 +93,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" class="js-open-settings inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-surface-container-high border border-outline-variant hover:border-primary font-mono text-mono-sm text-secondary">
-            <span class="js-auditor-badge">Sup. 1 | Turno A</span>
+            <span class="js-auditor-badge">Jaime | Turno 1</span>
           </button>
           <button type="button" class="js-sync-now w-8 h-8 rounded-sm bg-surface-container-high border border-outline-variant hover:border-secondary text-on-surface-variant hover:text-secondary flex items-center justify-center" title="Sincronizar con Google Sheets">
             <span class="material-symbols-outlined text-[18px]">sync</span>
@@ -165,7 +165,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <button type="button" class="js-open-settings inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-surface-container-high border border-outline-variant hover:border-primary font-mono text-mono-sm text-secondary">
             <span class="material-symbols-outlined text-[16px]">tune</span>
-            <span class="js-auditor-badge">Sup. 1 | Turno A</span>
+            <span class="js-auditor-badge">Jaime | Turno 1</span>
           </button>
 
           <button type="button" class="js-sync-now inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-container-high border border-outline-variant hover:border-secondary font-label text-label-sm text-on-surface">
@@ -261,10 +261,9 @@
 
           <select id="supervisor-filter" class="min-h-[42px] pl-3 pr-8 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm focus:border-primary focus:ring-1 focus:ring-primary">
             <option value="ALL">Todos los auditores</option>
-            <option value="Sup. 1">Supervisor 1</option>
-            <option value="Sup. 2">Supervisor 2</option>
-            <option value="Sup. 3">Supervisor 3</option>
-            <option value="Operador Planta">Operador Planta</option>
+            <option value="Jaime">Jaime</option>
+            <option value="Nicolas">Nicolas</option>
+            <option value="Denar">Denar</option>
           </select>
 
           <button id="diff-toggle-btn" aria-pressed="false" type="button" class="inline-flex items-center gap-2 px-3 py-2 min-h-[42px] rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap transition-colors">
@@ -396,27 +395,29 @@
         <div class="flex flex-col gap-1">
           <label for="cfg-auditor" class="font-label text-label-sm text-on-surface-variant">Auditor activo</label>
           <select id="cfg-auditor" class="h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-md">
-            <option value="Sup. 1">Sup. 1</option>
-            <option value="Sup. 2">Sup. 2</option>
-            <option value="Sup. 3">Sup. 3</option>
-            <option value="Operador Planta">Operador Planta</option>
+            <option value="Jaime">Jaime</option>
+            <option value="Nicolas">Nicolas</option>
+            <option value="Denar">Denar</option>
           </select>
         </div>
 
         <div class="flex flex-col gap-1">
           <label for="cfg-shift" class="font-label text-label-sm text-on-surface-variant">Turno</label>
           <select id="cfg-shift" class="h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-md">
-            <option value="Turno A">Turno A</option>
-            <option value="Turno B">Turno B</option>
-            <option value="Turno C">Turno C</option>
+            <option value="Turno 1">Turno 1</option>
+            <option value="Turno 2">Turno 2</option>
+            <option value="Turno 3">Turno 3</option>
           </select>
         </div>
 
         <div class="flex flex-col gap-1">
-          <label for="cfg-script-url" class="font-label text-label-sm text-on-surface-variant">URL Web App de Google Apps Script (opcional)</label>
-          <input id="cfg-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-            class="h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm placeholder:text-on-surface-variant">
-          <span class="font-body text-body-sm text-on-surface-variant">Conecta tu Google Sheet para sincronizar conteos en tiempo real entre celulares y tu laptop.</span>
+          <label for="cfg-script-url" class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-[15px] text-primary">lock</span>
+            <span>Conexión Google Sheets (Bloqueado — Poka-Yoke)</span>
+          </label>
+          <input id="cfg-script-url" type="text" readonly disabled
+            class="h-11 rounded bg-surface border border-outline-variant/70 text-on-surface-variant opacity-80 cursor-not-allowed select-none font-mono text-mono-sm">
+          <span class="font-body text-body-sm text-on-surface-variant">Protegido contra edición accidental en planta. Se configura únicamente en <code class="text-secondary">js/config.js</code>.</span>
         </div>
 
         <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
